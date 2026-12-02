@@ -4,15 +4,74 @@ fn main() {
     let mut totalDistance: i32 = 0;
     println!("Day 2 babyyy");
 
-    let program_elements = read_program();
+    let mut program_elements = read_program();
 
-    for i in 0..program_elements.len() - 1 {
-        if let Some(&next) = program_elements.get(i + 1) {
-            println!("Going from {} to {}", program_elements[i], next);
-            calculate_distance(program_elements[i], next, &mut totalDistance);
+    println!(
+        "The length of the program elements : {}",
+        program_elements.iter().count()
+    );
+
+    let new_vec = resort_program(&mut program_elements);
+
+    println!("The new elements of program_elements");
+
+    for i in 0..new_vec.len() - 1 {
+        if let Some(&next) = new_vec.get(i + 1) {
+            println!("Going from {} to {}", new_vec[i], next);
+            totalDistance += calculate_distance(new_vec[i], next);
         }
     }
     println!("The total distance is {}", totalDistance);
+}
+
+fn resort_program(initial_vec: &mut Vec<char>) -> Vec<char> {
+    let mut distance_matrix: [[i32; 6]; 6] = [[0, 0, 0, 0, 0, 0]; 6];
+
+    let &mut total_distance;
+    total_distance = 0;
+
+    // Initiate a new vec that will hold the new order
+    let mut new_vec: Vec<char> = vec!['r'];
+    let mut current_char: char;
+
+    // Resort the vec based on the distance from the current index
+
+    // The initial vec already has r at the start
+
+    // Return the sorted list for R
+
+    // Get the index of the current positioon
+    while (initial_vec.iter().count() != 0) {
+        println!(
+            "The current length of the initiaVec is {}",
+            initial_vec.iter().count()
+        );
+        SortVec(&mut new_vec, initial_vec);
+    }
+
+    new_vec
+}
+
+fn SortVec(new_vec: &mut Vec<char>, initial_vec: &mut Vec<char>) {
+    println!("Sorting the new_vec");
+    let mut to_add = Vec::new();
+
+    let possible_values: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+
+    let last = *new_vec.last().expect("New vec is empty");
+    let currIndex = possible_values.iter().position(|&v| v == last).unwrap() as i32;
+
+    initial_vec.sort_by_key(|&x| {
+        let nextIndex = possible_values.iter().position(|&v| v == x).unwrap() as i32;
+
+        -calculate_distance('r', x)
+    });
+
+    // Append the new element to the new Vec
+    let mut new_char = initial_vec.remove(0);
+    println!("Appending the new char : {}", new_char);
+    to_add.push(new_char);
+    new_vec.extend(to_add);
 }
 
 fn read_program() -> Vec<char> {
@@ -25,22 +84,12 @@ fn read_program() -> Vec<char> {
     // Split the content
     let mut elements: Vec<char> = content.trim().chars().collect();
 
-    println!(
-        "The contents : {} and the length of It : {}",
-        content,
-        elements.len()
-    );
-
     // As we always start our journey from r
-    elements.insert(0, 'r');
+    // elements.insert(0, 'r');
 
     elements
 }
-fn calculate_distance(
-    current_position: char,
-    next_position: char,
-    totalDistance: &mut i32,
-) -> &mut i32 {
+fn calculate_distance(current_position: char, next_position: char) -> i32 {
     // The main idea here is that we need to calculate the distance between each letter and the other letters
     // So it's better to create a matrix
     // We have 6 main types ( red, orange, yellow, green, blue and violet)
@@ -51,31 +100,34 @@ fn calculate_distance(
     // Create the distance matrix
     let mut distance_matrix: [[i32; 6]; 6] = [[0, 0, 0, 0, 0, 0]; 6];
 
-    //Red distance
-    distance_matrix[0] = [6, 1, 2, 3, 4, 5];
-    distance_matrix[1] = [5, 6, 1, 2, 3, 4];
-    distance_matrix[2] = [4, 5, 6, 1, 2, 3];
-    distance_matrix[3] = [3, 4, 5, 6, 1, 2];
-    distance_matrix[4] = [2, 3, 4, 5, 6, 1];
-    distance_matrix[5] = [1, 2, 3, 4, 5, 6];
-
     // Get the index of the current position
     let currIndex = possible_values
         .iter()
         .position(|&v| v == current_position)
-        .unwrap();
+        .unwrap() as i32;
 
     let nextIndex = possible_values
         .iter()
         .position(|&v| v == next_position)
-        .unwrap();
+        .unwrap() as i32;
 
     // Add the distance to the total
-    let addedDistance = distance_matrix[currIndex][nextIndex];
-    println!(
-        "The new added Distance {addedDistance} from initialIndex {currIndex} to nextIndex {nextIndex}"
-    );
-    *totalDistance += addedDistance;
-    // Return the totalDistance
-    totalDistance
+    //
+    let mut addedDistance: i32;
+    if (nextIndex - currIndex != 0) {
+        // println!("Result of substraction : {}", nextIndex - currIndex);
+        let mut sub_result: i32 = nextIndex - currIndex;
+        if (sub_result < 0) {
+            sub_result = 6 + sub_result;
+        }
+        addedDistance = sub_result;
+    } else {
+        addedDistance = 6;
+    }
+    // println!(
+    //     "The new added Distance {addedDistance} from initialIndex {currIndex} to nextIndex {nextIndex}"
+    // );
+
+    // Return the addedDistance
+    addedDistance
 }
