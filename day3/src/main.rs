@@ -1,11 +1,11 @@
-use std::{fs, io::ErrorKind::NetworkDown};
+use std::fs;
 
 fn main() {
     println!("Day 3 babyyyyy!");
 
     let data_matrix: Vec<Vec<bool>> = turn_data_into_matrix();
 
-    check_square(&data_matrix);
+    check_square_part2(&data_matrix);
 }
 
 fn turn_data_into_matrix() -> Vec<Vec<bool>> {
@@ -31,17 +31,109 @@ fn turn_data_into_matrix() -> Vec<Vec<bool>> {
         data_matrix.push(data_to_insert);
     }
 
-    for line in data_matrix.iter() {
-        print!("Line : [");
+    // for line in data_matrix.iter() {
+    //     print!("Line : [");
 
-        for element in line.iter() {
-            print!("{},", element);
-        }
+    //     for element in line.iter() {
+    //         print!("{},", element);
+    //     }
 
-        println!("]");
-    }
+    //     println!("]");
+    // }
 
     data_matrix
+}
+
+fn check_square_part2(data_matrix: &Vec<Vec<bool>>) {
+    let mut x_active_distance = 0;
+    let mut y_active_distance = 0;
+
+    let mut first_waypoint = (0, 0);
+    let mut second_waypoint = (0, 0);
+
+    let mut total_squares: i32 = 0;
+    // Loop through each line
+    for i in 0..data_matrix.len() {
+        // println!("==========");
+        // Loop through each element in that line
+        // println!("The length of the line : {}", data_matrix[i].iter().count());
+        for j in 0..data_matrix[i].len() {
+            if (data_matrix[i][j] == true) {
+                first_waypoint = (i, j);
+
+                // println!(
+                //     "Found our first waypoint at {}/{}",
+                //     first_waypoint.0, first_waypoint.1
+                // );
+                for z in first_waypoint.0..data_matrix.len() {
+                    for y in 0..data_matrix[z].len() {
+                        // println!("Looking for the second waypoint at {z}/{y}");
+                        if (data_matrix[z][y] == true
+                            && (z, y) != first_waypoint
+                            && !(z == i && y < j))
+                        {
+                            second_waypoint = (z, y);
+
+                            // println!(
+                            //     "Found a second waypoint at {}/{}",
+                            //     second_waypoint.0, second_waypoint.1
+                            // );
+
+                            // println!("Calculating the distance ....");
+                            let mut distance_vector = (
+                                second_waypoint.0 as i32 - first_waypoint.0 as i32,
+                                second_waypoint.1 as i32 - first_waypoint.1 as i32,
+                            );
+
+                            // println!(
+                            //     "Calculated the distance vector, y={},x={}",
+                            //     distance_vector.1, distance_vector.0
+                            // );
+
+                            // println!("Full points to check");
+                            // println!("Point 1 : {}/{}", first_waypoint.0, first_waypoint.1);
+                            // println!("Point 2 : {}/{}", second_waypoint.0, second_waypoint.1);
+                            // println!(
+                            //     "Point 3 : {}/{}",
+                            //     first_waypoint.0 as i32 + distance_vector.1,
+                            //     first_waypoint.1 as i32 - distance_vector.0
+                            // );
+                            // println!(
+                            //     "Point 4 : {}/{}",
+                            //     second_waypoint.0 as i32 + distance_vector.1,
+                            //     second_waypoint.1 as i32 - distance_vector.0
+                            // );
+
+                            let r1 = first_waypoint.0 as i32 + distance_vector.1;
+                            let c1 = first_waypoint.1 as i32 - distance_vector.0;
+                            let r2 = second_waypoint.0 as i32 + distance_vector.1;
+                            let c2 = second_waypoint.1 as i32 - distance_vector.0;
+
+                            let rows = data_matrix.len() as i32;
+                            let cols = data_matrix[0].len() as i32;
+
+                            if ((0..rows).contains(&r1)
+                                && (0..cols).contains(&c1)
+                                && (0..rows).contains(&r2)
+                                && (0..cols).contains(&c2))
+                            {
+                                if (data_matrix[r1 as usize][c1 as usize]
+                                    && data_matrix[r2 as usize][c2 as usize])
+                                {
+                                    // println!("============= Found a valid box");
+
+                                    // Found a full square
+                                    total_squares += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    println!("===== TotalSquares : {}", total_squares / 2);
 }
 
 fn check_square(data_matrix: &Vec<Vec<bool>>) {
@@ -108,7 +200,7 @@ fn check_square(data_matrix: &Vec<Vec<bool>>) {
         }
     }
 
-    println!("===== TotalSquares : {total_squares}");
+    println!("==TotalSquares : {}", total_squares);
 }
 
 fn at(m: &[Vec<bool>], i: usize, j: usize) -> Option<bool> {
