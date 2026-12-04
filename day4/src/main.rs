@@ -1,4 +1,4 @@
-use std::{fs, mem::discriminant};
+use std::{fs, mem::discriminant, vec};
 
 fn main() {
     println!("Day 4 babyyyy!");
@@ -7,15 +7,22 @@ fn main() {
     const PATH_FILE: &str = "../data/day4.txt";
 
     let contents = fs::read_to_string(PATH_FILE).expect("Error in reading the file");
+
     // println!("Printing content :\n{contents:?}");
 
     let data_barcodes = contents.split("\n");
+
+    let fullData: String = data_barcodes.clone().collect();
+
+    let new_data_barcodes = vec![fullData];
+
+    println!("{:?}", new_data_barcodes);
 
     let mut totalDistance = 0;
     // build_instructions(6);
 
     // println!("{data_barcodes:?}");
-    for bare_barcode in data_barcodes.filter(|&x| x != "") {
+    for bare_barcode in new_data_barcodes {
         let barcode_elements: Vec<char> = bare_barcode.chars().collect();
         // calculate_possibilities(barcode_elements);
         'level: for i in 1..barcode_elements.len() + 1 {
@@ -63,9 +70,10 @@ fn isInstructionValid(barcode: Vec<char>, instructions: Vec<char>) -> bool {
     // Remove the last 2 elements
     copied_instructions.truncate(copied_instructions.len() - difference);
 
-    for i in 0..copied_instructions.len() {
-        if (barcode[i] != '?' && copied_instructions[i] != barcode[i]) {
-            isValid = false;
+    for i in 1..barcode.len() + 1 {
+        if (can_work(&barcode, i)) {
+            // This can work
+            println!("The length that works is : {i}");
             break;
         }
     }
@@ -112,4 +120,27 @@ fn build_instructions(level: u32) -> Vec<Vec<char>> {
     }
 
     result
+}
+
+fn can_work(barcode: &[char], n: usize) -> bool {
+    // Create a blank form
+    let mut form: Vec<Option<char>> = vec![None; n];
+
+    // Go through the barcode
+    for (position, &colour) in barcode.iter().enumerate() {
+        // Get the slot at which I have reached
+        let slot = position % n;
+
+        // If the slot already exists and it's different than the current color, then it's not good as 2 position cannot have different colors
+        // Only take the known colours, hence the != '?'
+        if form[slot].is_some() && form[slot] != Some(colour) && colour != '?' {
+            return false;
+        }
+
+        if (colour != '?') {
+            form[slot] = Some(colour);
+        }
+    }
+
+    return true;
 }
