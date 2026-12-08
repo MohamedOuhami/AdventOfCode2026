@@ -1,4 +1,4 @@
-use std::fs;
+use std::{fs, result};
 
 fn main() {
     println!("Day 8 babyyy");
@@ -21,32 +21,83 @@ fn main() {
         .trim()
         .parse()
         .expect("Error parsing start position");
+
+    password_start_position += 100000000000000;
+
     password_length = length_text[1].trim().parse().expect("Error parsing length");
 
-    let mut i = 1;
-    while (seed.len() < password_length + password_start_position) {
-        generate_string(&mut seed, i);
-        i += 1;
+    let mut password = String::new();
+
+    for offset in 0..password_length {
+        let mut index = password_start_position + offset;
+
+        find_source(&mut index, seed.len());
+        let character = seed
+            .chars()
+            .nth(index - 1)
+            .expect("Could not find character");
+
+        password.push(character);
     }
 
-    find_password(&mut seed, password_start_position, password_length);
-
-    let password: &str = &seed.to_string();
-
-    println!(
-        "seed : {:?} - Start position : {} - Length : {}",
-        seed, password_start_position, password_length
-    );
-
     println!("Final password = {}", password);
+    // while i < password_start_position + password_length {
+    //     curr_seed = generate_string(&curr_seed, i);
+    //     i += 1;
+    // }
+    // while (i < password_length + password_start_position) {
+    //     println!(
+    //         "current sum i : {} / password_start + length : {}",
+    //         i,
+    //         password_length + password_start_position
+    //     );
+    //     // i += i;
+    //     generate_string(&mut seed, i);
+    //     i += 1;
+    // }
+
+    // find_password(&mut curr_seed, password_start_position, password_length);
+
+    // let password: &str = &curr_seed.to_string();
+
+    // println!(
+    //     "seed : {:?} - Start position : {} - Length : {}",
+    //     seed, password_start_position, password_length
+    // );
+
+    // println!("Final password = {}", password);
+}
+
+fn find_source(p: &mut usize, seed_length: usize) {
+    while *p > seed_length {
+        // println!("For p : {}", p);
+        let mut i: usize = 0;
+
+        let mut result = 0;
+        while (true) {
+            result = seed_length + i * (i + 1) / 2;
+            // println!("Calculatee result : {} with i:{}", result, i);
+            if (result >= *p) {
+                break;
+            }
+
+            i += 1;
+        }
+
+        *p = result + i - *p;
+
+        // println!("First step that reached p : {}", result);
+    }
+
+    // println!("The mirror is {}", p);
 }
 
 fn find_password(final_seed: &mut String, start_position: usize, length: usize) {
-    println!(
-        "Finding password from start_position : {} to final_position : {}",
-        start_position - 1,
-        start_position + length - 1
-    );
+    // println!(
+    //     "Finding password from start_position : {} to final_position : {}",
+    //     start_position - 1,
+    //     start_position + length - 1
+    // );
 
     let new_password_characters = final_seed
         .get(start_position - 1..start_position - 1 + length)
@@ -54,22 +105,32 @@ fn find_password(final_seed: &mut String, start_position: usize, length: usize) 
 
     *final_seed = String::from(new_password_characters);
 
-    println!("After splitting {:?}", final_seed);
+    // println!("After splitting {:?}", final_seed);
 }
 
-fn generate_string(seed: &mut String, finger: usize) {
+fn generate_string(seed: &String, finger: usize) -> String {
     let mut new_characters: Vec<char> = vec![];
+    let mut new_seed: String = String::new();
 
+    println!("Finger : {} with seed : {}", finger, seed);
     new_characters = seed
-        .get(finger - 1..2 * finger - 1)
+        .get(finger - 1..finger * 2 - 1)
         .expect("Error finding substring")
         .chars()
         .collect();
 
-    println!("{:?}", new_characters);
+    println!("New characters {:?}", new_characters);
 
     new_characters.reverse();
-    for c in new_characters {
-        seed.push(c);
-    }
+
+    // Remove the other characters
+    new_seed += seed;
+    new_seed.extend(new_characters);
+    // seed.replace_range((0..finger), "");
+    // for c in new_characters {
+    //     seed.push(c);
+    // }
+
+    println!("New seed : {:?}", new_seed);
+    new_seed
 }
